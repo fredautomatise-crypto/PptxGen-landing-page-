@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PptxGen — Transforme une documentation PDF en slides prêtes à enseigner</title>
+<meta name="description" content="PptxGen convertit n'importe quelle documentation officielle en slides PowerPoint structurées, avec un chat d'affinage par IA avant export. Essai gratuit.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-dark:#0F172A; --bg-dark-alt:#1B3A5C; --bg-light:#FFFFFF; --bg-soft:#F8FAFC;
+    --border-soft:#E2E8F0; --accent:#E8410C; --accent-dark:#C2370A;
+    --text-dark:#1E293B; --text-muted:#64748B; --text-light:#CBD5E1; --text-soft:#E2E8F0;
+    --blue:#0284C7; --green:#10B981; --purple:#7C3AED; --amber:#D97706; --cyan:#0891B2;
+    --founder:#0F766E; --founder-dark:#115E59;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:'Inter',sans-serif; color:var(--text-dark); background:var(--bg-light);
+    line-height:1.55; -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3{font-family:'Fraunces',serif; font-weight:600; line-height:1.15;}
+  a{color:inherit; text-decoration:none;}
+  .wrap{max-width:1120px; margin:0 auto; padding:0 1.5rem;}
+  img,svg{display:block;}
+
+  /* ---------- Nav ---------- */
+  .nav{position:sticky; top:0; z-index:50; background:rgba(255,255,255,0.9); backdrop-filter:blur(8px);
+       border-bottom:1px solid var(--border-soft);}
+  .nav .wrap{display:flex; align-items:center; justify-content:space-between; height:68px;}
+  .logo{font-family:'Fraunces',serif; font-weight:700; font-size:1.3rem; display:flex; align-items:center; gap:.5rem;}
+  .logo-dot{width:10px; height:10px; border-radius:50%; background:var(--accent); display:inline-block;}
+  .nav-links{display:flex; gap:2rem; font-size:.92rem; font-weight:500; color:var(--text-muted);}
+  .nav-links a:hover{color:var(--text-dark);}
+  .nav-cta{background:var(--bg-dark); color:#fff; padding:.55rem 1.15rem; border-radius:9px; font-size:.88rem; font-weight:600;}
+
+  /* ---------- Hero ---------- */
+  .hero{position:relative; background:linear-gradient(160deg, var(--bg-dark) 0%, var(--bg-dark-alt) 100%);
+        overflow:hidden; padding:5.5rem 0 6rem;}
+  .hero-circle{position:absolute; border-radius:50%; background:var(--bg-dark-alt);}
+  .hero-circle.c1{width:520px; height:520px; top:-220px; right:-160px; opacity:.55;}
+  .hero-circle.c2{width:330px; height:330px; top:-40px; right:-10px; opacity:.4;}
+  .hero-circle.c3{width:170px; height:170px; top:80px; right:120px; opacity:.3;}
+  .hero .wrap{position:relative; z-index:1;}
+  .badge{display:inline-flex; align-items:center; gap:.4rem; background:var(--accent); color:#fff;
+         font-size:.72rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase;
+         padding:.4rem 1rem; border-radius:999px; margin-bottom:1.5rem;}
+  .hero h1{font-size:3.1rem; color:#fff; max-width:680px; letter-spacing:-.01em;}
+  .hero h1 em{font-style:normal; color:var(--accent);}
+  .hero p.lead{font-size:1.15rem; color:var(--text-light); max-width:560px; margin-top:1.3rem;}
+  .hero-ctas{display:flex; gap:1rem; margin-top:2.3rem; flex-wrap:wrap;}
+  .btn{display:inline-flex; align-items:center; gap:.5rem; padding:.85rem 1.6rem; border-radius:11px;
+       font-weight:600; font-size:.95rem; transition:transform .12s ease, box-shadow .12s ease;}
+  .btn:hover{transform:translateY(-1px);}
+  .btn-primary{background:var(--accent); color:#fff; box-shadow:0 8px 20px -8px rgba(232,65,12,.6);}
+  .btn-primary:hover{background:var(--accent-dark);}
+  .btn-ghost{background:rgba(255,255,255,.08); color:#fff; border:1px solid rgba(255,255,255,.25);}
+  .btn-ghost:hover{background:rgba(255,255,255,.14);}
+  .hero-note{margin-top:1rem; font-size:.82rem; color:var(--text-light); opacity:.75;}
+
+  /* ---------- Sections generic ---------- */
+  section{padding:5rem 0;}
+  .eyebrow{font-size:.78rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--accent);
+           margin-bottom:.8rem;}
+  .section-title{font-size:2.1rem; max-width:620px;}
+  .section-lead{color:var(--text-muted); font-size:1.05rem; max-width:600px; margin-top:.9rem;}
+
+  /* ---------- Problem ---------- */
+  .problem{background:var(--bg-soft);}
+  .problem-grid{display:grid; grid-template-columns:1fr 1fr; gap:2.5rem; margin-top:3rem;}
+  .problem-card{background:#fff; border:1px solid var(--border-soft); border-radius:16px; padding:1.8rem;}
+  .problem-card h3{font-size:1.05rem; margin-bottom:.6rem; color:var(--text-dark);}
+  .problem-card p{color:var(--text-muted); font-size:.94rem;}
+  .problem-card .tag{display:inline-block; font-size:.7rem; font-weight:700; letter-spacing:.05em;
+                      text-transform:uppercase; padding:.25rem .6rem; border-radius:6px; margin-bottom:.9rem;}
+  .tag-before{background:#FEF2F2; color:#B91C1C;}
+  .tag-after{background:#ECFDF5; color:#047857;}
+
+  /* ---------- How it works ---------- */
+  .steps{display:grid; grid-template-columns:repeat(4,1fr); gap:1.5rem; margin-top:3rem;}
+  .step{position:relative; padding:1.6rem 1.3rem 1.4rem; border:1px solid var(--border-soft); border-radius:16px;}
+  .step-num{width:2.2rem; height:2.2rem; border-radius:50%; display:flex; align-items:center; justify-content:center;
+            color:#fff; font-weight:700; font-size:.95rem; margin-bottom:1rem;}
+  .step h3{font-size:1rem; margin-bottom:.5rem;}
+  .step p{font-size:.87rem; color:var(--text-muted);}
+
+  /* ---------- Stats (build in public) ---------- */
+  .stats{background:var(--bg-dark);}
+  .stats .eyebrow{color:var(--accent);}
+  .stats h2{color:#fff;}
+  .stats .section-lead{color:var(--text-light);}
+  .stat-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:1.5rem; margin-top:3rem;}
+  .stat-card{background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1); border-radius:16px;
+             padding:1.6rem 1.3rem;}
+  .stat-icon{width:2.4rem; height:2.4rem; border-radius:50%; display:flex; align-items:center; justify-content:center;
+             color:#fff; font-size:1.1rem; margin-bottom:1rem;}
+  .stat-value{font-family:'Fraunces',serif; font-size:1.9rem; font-weight:600; color:#fff;}
+  .stat-label{font-size:.85rem; color:var(--text-light); margin-top:.3rem;}
+
+  /* ---------- Features ---------- */
+  .features-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:1.6rem; margin-top:3rem;}
+  .feature{padding:1.6rem; border:1px solid var(--border-soft); border-radius:16px;}
+  .feature-icon{width:2.3rem; height:2.3rem; border-radius:50%; display:flex; align-items:center; justify-content:center;
+                color:#fff; font-size:1.05rem; margin-bottom:1rem;}
+  .feature h3{font-size:1rem; margin-bottom:.5rem;}
+  .feature p{font-size:.88rem; color:var(--text-muted);}
+
+  /* ---------- Founder waitlist ---------- */
+  .founder{background:linear-gradient(160deg, var(--founder) 0%, var(--founder-dark) 100%); position:relative;
+           overflow:hidden; color:#fff;}
+  .founder-circle{position:absolute; border-radius:50%; background:rgba(255,255,255,.06);}
+  .founder-circle.f1{width:400px; height:400px; bottom:-200px; left:-140px;}
+  .founder-circle.f2{width:220px; height:220px; bottom:-60px; left:60px;}
+  .founder .wrap{position:relative; z-index:1;}
+  .founder-inner{display:grid; grid-template-columns:1.1fr .9fr; gap:3rem; align-items:center;}
+  .founder .badge{background:rgba(255,255,255,.15); color:#fff;}
+  .founder h2{color:#fff; font-size:2rem;}
+  .founder p.lead{color:rgba(255,255,255,.82); font-size:1.02rem; margin-top:1rem; max-width:480px;}
+  .founder-list{margin-top:1.5rem; display:flex; flex-direction:column; gap:.6rem;}
+  .founder-list div{display:flex; align-items:flex-start; gap:.6rem; font-size:.92rem; color:rgba(255,255,255,.9);}
+  .founder-card{background:#fff; color:var(--text-dark); border-radius:18px; padding:2rem;}
+  .founder-price{display:flex; align-items:baseline; gap:.5rem; margin-bottom:.3rem;}
+  .founder-price .amount{font-family:'Fraunces',serif; font-size:2.6rem; font-weight:700;}
+  .founder-price .period{color:var(--text-muted); font-size:.9rem;}
+  .founder-card .note{font-size:.82rem; color:var(--text-muted); margin-bottom:1.4rem;}
+  .founder-card .btn-primary{width:100%; justify-content:center; background:var(--founder);
+                              box-shadow:0 8px 20px -8px rgba(15,118,110,.5);}
+  .founder-card .btn-primary:hover{background:var(--founder-dark);}
+  .seats{margin-top:1rem; font-size:.82rem; color:var(--text-muted); text-align:center;}
+  .seats-bar{height:6px; background:var(--border-soft); border-radius:99px; margin-top:.4rem; overflow:hidden;}
+  .seats-bar-fill{height:100%; background:var(--founder); border-radius:99px;}
+
+  /* ---------- FAQ ---------- */
+  .faq{max-width:740px; margin:3rem auto 0;}
+  details{border-bottom:1px solid var(--border-soft); padding:1.2rem 0;}
+  summary{cursor:pointer; font-weight:600; font-size:.98rem; list-style:none; display:flex;
+          justify-content:space-between; align-items:center;}
+  summary::-webkit-details-marker{display:none;}
+  summary::after{content:"+"; font-size:1.3rem; color:var(--text-muted); font-weight:400;}
+  details[open] summary::after{content:"–";}
+  details p{margin-top:.8rem; color:var(--text-muted); font-size:.92rem; max-width:640px;}
+
+  /* ---------- Footer ---------- */
+  footer{background:var(--bg-dark); color:var(--text-light); padding:2.5rem 0;}
+  footer .wrap{display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;}
+  footer .logo{color:#fff;}
+  footer .foot-links{display:flex; gap:1.5rem; font-size:.85rem;}
+  footer .foot-links a:hover{color:#fff;}
+
+  @media (max-width:860px){
+    .hero h1{font-size:2.2rem;}
+    .problem-grid, .steps, .stat-grid, .features-grid{grid-template-columns:1fr 1fr;}
+    .founder-inner{grid-template-columns:1fr;}
+    .nav-links{display:none;}
+  }
+  @media (max-width:560px){
+    .steps, .stat-grid, .features-grid{grid-template-columns:1fr;}
+    .problem-grid{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="wrap">
+    <div class="logo"><span class="logo-dot"></span>PptxGen</div>
+    <div class="nav-links">
+      <a href="#comment-ca-marche">Comment ça marche</a>
+      <a href="#preuve">Résultats</a>
+      <a href="#fonctionnalites">Fonctionnalités</a>
+      <a href="#video">Feature vidéo</a>
+      <a href="#faq">FAQ</a>
+    </div>
+    <!-- 🔧 À CONFIGURER : remplacer par l'URL publique de votre Space Hugging Face -->
+    <a class="nav-cta" href="https://huggingface.co/spaces/Fred41207/PptxGen" target="_blank" rel="noopener">Essayer gratuitement</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="hero-circle c1"></div>
+  <div class="hero-circle c2"></div>
+  <div class="hero-circle c3"></div>
+  <div class="wrap">
+    <span class="badge">🎬 AI Course Generator</span>
+    <h1>Transforme une documentation PDF en slides <em>prêtes à enseigner</em></h1>
+    <p class="lead">
+      PptxGen lit votre documentation officielle, structure un plan de cours complet,
+      et génère des slides PowerPoint stylées — avec un chat pour affiner chaque
+      slide avant l'export. Pensé pour les formateurs et consultants qui perdent
+      des heures à transformer de la doc technique en support pédagogique.
+    </p>
+    <div class="hero-ctas">
+      <!-- 🔧 À CONFIGURER : URL publique du Space -->
+      <a class="btn btn-primary" href="https://huggingface.co/spaces/Fred41207/PptxGen" target="_blank" rel="noopener">
+        Essayer le MVP gratuitement →
+      </a>
+      <a class="btn btn-ghost" href="#video">Voir la feature vidéo à venir</a>
+    </div>
+    <p class="hero-note">Aucune carte bancaire requise pour essayer le générateur de slides.</p>
+  </div>
+</header>
+
+<section class="problem">
+  <div class="wrap">
+    <div class="eyebrow">Le problème</div>
+    <h2 class="section-title">Votre doc technique existe déjà. Votre cours, non.</h2>
+    <p class="section-lead">
+      Vous avez une documentation produit, un guide utilisateur, un PDF officiel —
+      et zéro temps pour le transformer en support de formation clair. PptxGen fait
+      le travail de structuration pédagogique à votre place.
+    </p>
+    <div class="problem-grid">
+      <div class="problem-card">
+        <span class="tag tag-before">Avant</span>
+        <h3>2 à 3 jours par cours</h3>
+        <p>Relire la doc, découper en modules cohérents, rédiger le contenu de chaque
+           slide, mettre en forme dans PowerPoint — à refaire à chaque mise à jour du produit.</p>
+      </div>
+      <div class="problem-card">
+        <span class="tag tag-after">Avec PptxGen</span>
+        <h3>Quelques minutes par module</h3>
+        <p>Upload du PDF, structure générée automatiquement, slides stylées en un clic —
+           vous ne gardez que la relecture et les ajustements fins via le chat.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="comment-ca-marche">
+  <div class="wrap">
+    <div class="eyebrow">Comment ça marche</div>
+    <h2 class="section-title">Quatre étapes, du PDF au cours fini</h2>
+    <p class="section-lead">Un vrai enchaînement séquentiel — chaque étape s'appuie sur la précédente.</p>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num" style="background:var(--accent)">1</div>
+        <h3>Upload du PDF</h3>
+        <p>Documentation officielle, guide produit, PDF technique — n'importe quelle source structurée.</p>
+      </div>
+      <div class="step">
+        <div class="step-num" style="background:var(--blue)">2</div>
+        <h3>Structure générée par IA</h3>
+        <p>Le sommaire est découpé en modules pédagogiques cohérents, du plus simple au plus avancé.</p>
+      </div>
+      <div class="step">
+        <div class="step-num" style="background:var(--purple)">3</div>
+        <h3>Chat d'affinage</h3>
+        <p>Corrigez, réordonnez ou complétez une slide précise en langage naturel avant export.</p>
+      </div>
+      <div class="step">
+        <div class="step-num" style="background:var(--green)">4</div>
+        <h3>Export PPTX</h3>
+        <p>Slides stylées, notes de présentateur incluses, prêtes à ouvrir dans PowerPoint.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="stats" id="preuve">
+  <div class="wrap">
+    <div class="eyebrow">Construit en public</div>
+    <h2 class="section-title">Testé sur une vraie documentation complète</h2>
+    <p class="section-lead">
+      Aucune démo bidon — voici les chiffres réels du premier cours généré de bout en bout.
+    </p>
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:var(--accent)">📚</div>
+        <div class="stat-value">18</div>
+        <div class="stat-label">modules générés sur une documentation complète</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:var(--blue)">🖼️</div>
+        <div class="stat-value">291</div>
+        <div class="stat-label">slides produites automatiquement</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:var(--green)">💰</div>
+        <div class="stat-value">0,91 $</div>
+        <div class="stat-label">coût total en appels IA pour tout le cours</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:var(--purple)">⚡</div>
+        <div class="stat-value">&lt; 1h</div>
+        <div class="stat-label">du PDF brut au cours complet relu</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="fonctionnalites">
+  <div class="wrap">
+    <div class="eyebrow">Disponible maintenant</div>
+    <h2 class="section-title">Ce que fait PptxGen aujourd'hui</h2>
+    <div class="features-grid">
+      <div class="feature">
+        <div class="feature-icon" style="background:var(--accent)">📄</div>
+        <h3>N'importe quel PDF</h3>
+        <p>Générique par conception — pas seulement pour un logiciel en particulier.</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon" style="background:var(--blue)">🧩</div>
+        <h3>Découpage automatique</h3>
+        <p>Structure en modules cohérents sur toute la documentation, pas juste un extrait.</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon" style="background:var(--purple)">💬</div>
+        <h3>Édition ciblée par chat</h3>
+        <p>Modifiez une slide précise sans regénérer tout le module — rapide et prévisible.</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon" style="background:var(--green)">🎨</div>
+        <h3>Thèmes visuels</h3>
+        <p>Plusieurs identités graphiques prêtes à l'emploi, personnalisables sans code.</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon" style="background:var(--amber)">📝</div>
+        <h3>Notes de présentateur</h3>
+        <p>Chaque slide inclut ses notes pour animer la formation sans improviser.</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon" style="background:var(--cyan)">💸</div>
+        <h3>Coût transparent</h3>
+        <p>Le coût réel de chaque génération s'affiche — jamais de surprise sur la facture IA.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="founder" id="video">
+  <div class="founder-circle f1"></div>
+  <div class="founder-circle f2"></div>
+  <div class="wrap">
+    <div class="founder-inner">
+      <div>
+        <span class="badge">🎥 Bientôt</span>
+        <h2>La slide, c'est bien. Le cours vidéo, c'est mieux.</h2>
+        <p class="lead">
+          On construit la suite logique : voix off générée, narration synchronisée,
+          export vidéo final — le même pipeline, jusqu'au cours vidéo prêt à publier.
+        </p>
+        <div class="founder-list">
+          <div>✅ Voix off IA sur chaque slide, synchronisée automatiquement</div>
+          <div>✅ Sous-titres générés et alignés à l'audio</div>
+          <div>✅ Export vidéo final, prêt pour YouTube ou votre LMS</div>
+          <div>✅ Tarif fondateur verrouillé à vie, avant l'ouverture publique</div>
+        </div>
+      </div>
+      <div class="founder-card">
+        <div class="founder-price"><span class="amount">25€</span><span class="period">acompte remboursable</span></div>
+        <p class="note">
+          Réservez votre place fondateur maintenant. Remboursé intégralement si vous
+          n'êtes pas convaincu au lancement — sinon déduit du prix, verrouillé moins
+          cher qu'au tarif public.
+        </p>
+        <!-- 🔧 À CONFIGURER : remplacer par votre lien Stripe Payment Link / Gumroad -->
+        <a class="btn btn-primary" href="#" target="_blank" rel="noopener">Réserver ma place fondateur →</a>
+        <div class="seats">
+          <!-- 🔧 À METTRE À JOUR MANUELLEMENT (pas de fausse urgence automatisée) -->
+          7 places réservées sur 30
+          <div class="seats-bar"><div class="seats-bar-fill" style="width:23%"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <div class="eyebrow">Questions fréquentes</div>
+    <h2 class="section-title">Tout ce qu'il faut savoir</h2>
+    <div class="faq">
+      <details open>
+        <summary>Le MVP actuel est-il vraiment gratuit ?</summary>
+        <p>Oui. Vous utilisez votre propre clé API OpenAI (quelques centimes par module généré),
+           PptxGen lui-même ne facture rien pendant cette phase MVP.</p>
+      </details>
+      <details>
+        <summary>Que se passe-t-il si je réserve et que je change d'avis ?</summary>
+        <p>L'acompte de 25€ est intégralement remboursable jusqu'au lancement de la feature vidéo.
+           Aucune question posée.</p>
+      </details>
+      <details>
+        <summary>Est-ce que ça fonctionne avec n'importe quel PDF ?</summary>
+        <p>Oui — le moteur est générique. Make.com sert d'exemple parce que c'est notre premier
+           cas d'usage réel, mais n'importe quelle documentation technique structurée fonctionne.</p>
+      </details>
+      <details>
+        <summary>Le code est-il open source ?</summary>
+        <p>Le dépôt est privé pour l'instant. On réfléchit à l'ouvrir partiellement une fois
+           la feature vidéo lancée.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="logo"><span class="logo-dot"></span>PptxGen</div>
+    <div class="foot-links">
+      <!-- 🔧 À CONFIGURER : vos vrais liens -->
+      <a href="https://www.linkedin.com/" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="mailto:contact@example.com">Contact</a>
+      <a href="https://huggingface.co/spaces/Fred41207/PptxGen" target="_blank" rel="noopener">Essayer le MVP</a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
